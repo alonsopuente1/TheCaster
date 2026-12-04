@@ -26,7 +26,7 @@ private:
 
 public:
     
-    Enemy(CastEngine::IWorld& world) : CastEngine::SpriteEntity(world), mAI(*this) {}
+    Enemy(CastEngine::IWorld& world) : CastEngine::SpriteEntity(world), mAI(*this) { SetScale(0.5f); }
     
     /// @brief thinker function to implement simple AI
     void Think();
