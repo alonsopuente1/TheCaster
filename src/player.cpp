@@ -7,7 +7,8 @@
 
 #include "enemy.hpp"
 
-Player::Player(CastEngine::IWorld &world, CastEngine::Renderer &render) : Entity(world), mCurrentGun(render)
+Player::Player(CastEngine::IWorld &world, CastEngine::RenderingContext &render, CastEngine::Window &window)
+    : Entity(world), mCurrentGun(render, window)
 {
     GunDef shotgun;
 
@@ -151,7 +152,7 @@ void Player::Update(float dtMs)
     mCurrentGun.Update(dtMs);
 }
 
-void Player::Draw(CastEngine::Renderer& render)
+void Player::Draw(CastEngine::RenderingContext& render)
 {
     mCurrentGun.Draw(render);
 }

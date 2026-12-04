@@ -1,14 +1,12 @@
 CPP			= g++
 CPPFLAGS	= -I./include -I./external/CastEngine/include -Wextra -Wall -Wno-unused-parameter
 
-LINKFLAGS 	= -L./lib/ -l:libCastEngine.a 
+LINKFLAGS 	= -L./external/CastEngine -l:libCastEngine.a
 ifeq ($(OS), Windows_NT) # windows link flags
-	LINKFLAGS += -L./lib/windows -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image -lWinmm -lGdi32 -lRpcrt4 -lWs2_32 -lDbghelp
+	LINKFLAGS += -L./lib/windows -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image -lopengl32 -lWinmm -lGdi32 -lRpcrt4 -lWs2_32 -lDbghelp
 else	# linux link flags
-	LINKFLAGS += -L/usr/local/lib/ $(shell pkg-config --libs sdl2 SDL2_ttf SDL2_image SDL2_mixer) -lm
+	LINKFLAGS += -L/usr/local/lib/ $(shell pkg-config --libs sdl2 SDL2_ttf SDL2_image SDL2_mixer) -lGL -lm
 endif
-
-LINKFLAGS += -L./external/CastEngine -l:libCastEngine.a
 
 # folder to store .o files
 OUT			= build

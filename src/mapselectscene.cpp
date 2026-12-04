@@ -85,18 +85,18 @@ void MapSelectScene::Update(float dtMs)
 
 void MapSelectScene::Draw()
 {
-    CastEngine::Renderer& render = mParentGame.GetRenderer();
+    CastEngine::RenderingContext& render = mRenderer;
     
     SDL_Color bgColour = {0, 0, 0, 0};
     render.ClearScreen(bgColour);
     
 
-    CastEngine::Texture& mapSelectText = *render.texBank["mapselecttext"];
+    CastEngine::ITexture& mapSelectText = *render.texBank["mapselecttext"];
 
     int dstWidth = mapSelectText.GetWidth();
     int dstHeight = mapSelectText.GetHeight();
 
-    render.RenderTexture(*render.texBank["mapselecttext"], 
+    render.RenderTexture(mapSelectText,
                         {0, 0, static_cast<int>(mapSelectText.GetWidth()), static_cast<int>(mapSelectText.GetHeight())}, 
                         {mParentGame.GetWindow().GetWidth() / 2 - dstWidth / 2, 10, dstWidth, dstHeight });
     

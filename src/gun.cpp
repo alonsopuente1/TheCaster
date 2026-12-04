@@ -1,9 +1,9 @@
 #include "gun.hpp"
 
 #include "castengine/logger.hpp"
-#include "castengine/renderer.hpp"
 #include "castengine/window.hpp"
-#include "castengine/texture.hpp"
+#include "castengine/rendering_context.hpp"
+#include "castengine/render_texture.hpp"
 
 bool Gun::Load(GunDef &def)
 {
@@ -91,17 +91,15 @@ void Gun::Update(float dtMs)
     }
 }
 
-void Gun::Draw(CastEngine::Renderer &render)
+void Gun::Draw(CastEngine::RenderingContext &render)
 {
     CastEngine::AnimatedTexture* animTex = mAnim.GetCurrentAnimation();
     if(!animTex || !animTex->IsInitialised()) return;
         
-    CastEngine::Texture* tex = animTex->GetTexture();
-
-    CastEngine::Window& window = render.GetWindow();
+    CastEngine::ITexture* tex = animTex->GetTexture();
     
-    int windowW = window.GetWidth();
-    int windowH = window.GetHeight();
+    int windowW = mWindow.GetWidth();
+    int windowH = mWindow.GetHeight();
 
     float ratio = static_cast<float>(windowW) / (2.f * tex->GetWidth());
 

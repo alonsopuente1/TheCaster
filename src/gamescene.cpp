@@ -75,7 +75,7 @@ void GameScene::OnEnter()
     int numTextures = (static_cast<int>(sizeof(texturePaths)) / static_cast<int>(sizeof(texturePaths[0])));
     for(int i = 0; i < numTextures; i++)
     {
-        if(!mRenderer.texBank.PushTexture(CastEngine::Texture(mWindow, texturePaths[i])))
+        if(!mRenderer.LoadTexture(texturePaths[i]))
         {
             LogMsgf(ERROR, "failed to load texture '%s'", texturePaths[i].c_str());
             mParentGame.ChangeScene<MainMenuScene>();
@@ -93,9 +93,9 @@ void GameScene::OnEnter()
         newEnemy->SetMaxSpeed(0.002f);
     }
 
-    mPlayer = dynamic_cast<Player*>(mEntManager.PushEntity(std::make_unique<Player>(*this, mRenderer)));
+    mPlayer = dynamic_cast<Player*>(mEntManager.PushEntity(std::make_unique<Player>(*this, mRenderer, mWindow)));
 
-    CastEngine::Texture* ammoBoxTex = mRenderer.texBank.PushTexture(CastEngine::Texture(mWindow, "./res/textures/ammobox.png"));
+    CastEngine::ITexture* ammoBoxTex = mRenderer.LoadTexture("./res/textures/ammobox.png");
 
     AmmoPickup* ent = dynamic_cast<AmmoPickup*>(mEntManager.PushEntity(std::make_unique<AmmoPickup>(*this, ammoBoxTex)));
     ent->SetTexture(ammoBoxTex);
@@ -152,9 +152,6 @@ void GameScene::Draw()
     mRenderer.ClearScreen(bgColour);
     mRenderer.ResetDepthBuffer();
 
-    SDL_Color topColour = {40, 40, 40, 255};
-    SDL_Color bottColour = {60, 60, 60, 255};
-    // mRenderer.RenderSolidCeilingFloor(topColour, bottColour);
     mRenderer.RenderTexturedCeilingFloor();
     mRenderer.RenderCameraView(mMap);
 

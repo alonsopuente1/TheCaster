@@ -11,10 +11,10 @@ private:
 
 public:
 
-    AmmoPickup(CastEngine::IWorld& world, CastEngine::Texture* texture);
+    AmmoPickup(CastEngine::IWorld& world, CastEngine::ITexture* texture);
 
     void Update(float dtMs) override;
-    void Draw(CastEngine::Renderer& render) override;
+    void Draw(CastEngine::RenderingContext& render) override;
 
     void OnCollision(Entity& other) override;
 

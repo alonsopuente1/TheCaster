@@ -36,7 +36,7 @@ private:
 
 public:
 
-    Player(CastEngine::IWorld& world, CastEngine::Renderer& render);
+    Player(CastEngine::IWorld& world, CastEngine::RenderingContext& render, CastEngine::Window& window);
 
     inline void SetRotateSpeed(const float& newSpeed) { mRotateSpeed = newSpeed; }
     inline void SetMaxSpeed(const float& maxSpeed) { mMaxMoveSpeed = maxSpeed; }
@@ -48,5 +48,5 @@ public:
 
     void HandleKeyInput(const SDL_Event& e);
     void Update(float dtMs) override;
-    void Draw(CastEngine::Renderer& render) override;
+    void Draw(CastEngine::RenderingContext& render) override;
 };

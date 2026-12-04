@@ -5,6 +5,11 @@
 #include "castengine/animatedtexture.hpp"
 #include "weaponanimator.hpp"
 
+namespace CastEngine
+{
+    class Window;
+}
+
 struct GunDef
 {
 
@@ -48,7 +53,8 @@ private:
     
     std::string mName;
 
-    CastEngine::Renderer& mRender;
+    CastEngine::RenderingContext& mRender;
+    CastEngine::Window& mWindow;
     
     GunState mState = GunState::Ready;
     
@@ -56,11 +62,11 @@ private:
     
 public:
 
-    Gun(CastEngine::Renderer& rend) : mRender(rend) {}
+    Gun(CastEngine::RenderingContext& rend, CastEngine::Window& window) : mRender(rend), mWindow(window) {}
 
     bool Load(GunDef& def);
     void Update(float dtMs);
-    void Draw(CastEngine::Renderer& render);
+    void Draw(CastEngine::RenderingContext& render);
         
     bool TryShoot();
 
@@ -70,7 +76,7 @@ public:
 
     inline int GetDamage() { return mDamage; }
 
-    inline void AddAmmo(int numBullets) { mAmmo = std::min(numBullets + mAmmo, mMagSize); }
+    inline void AddAmmo(int numBullets) { mAmmo = std::min<int>(numBullets + mAmmo, mMagSize); }
     inline int GetAmmo() const { return mAmmo; }
     inline int GetMagSize() const { return mMagSize; }
     inline int GetReserves() const { return mReserves; }

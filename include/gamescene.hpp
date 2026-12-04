@@ -31,7 +31,7 @@ public:
 
     GameScene(CastEngine::Game& pGame) : 
         IScene(pGame), 
-        mHud(pGame.GetRenderer()) 
+        mHud(pGame.GetWindow(), pGame.GetRenderer())
         {}
     
     ~GameScene();
