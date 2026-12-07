@@ -2,10 +2,7 @@
 
 #include "castengine/window.hpp"
 #include "castengine/game.hpp"
-#include "castengine/sdl/sdltexture.hpp"
-#include "castengine/util.hpp"
 #include "castengine/fonts.hpp"
-#include "castengine/animatedtexture.hpp"
 #include "castengine/logger.hpp"
 
 #include "mapselectscene.hpp"
@@ -72,6 +69,7 @@ void MainMenuScene::HandleEvents(SDL_Event& e)
 
 void MainMenuScene::Update(float dtMs)
 {
+    (void)dtMs;
 }
 
 void MainMenuScene::Draw()

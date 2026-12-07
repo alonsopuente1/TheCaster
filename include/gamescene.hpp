@@ -7,7 +7,6 @@
 #include "castengine/camera.hpp"
 #include "castengine/game.hpp"
 #include "castengine/scene.hpp"
-#include "castengine/sdl/sdlrenderer.hpp"
 #include "castengine/window.hpp"
 
 #include "hud.hpp"

@@ -13,10 +13,10 @@ class Enemy : public CastEngine::SpriteEntity
 
 private:
 
-    float mMaxSpeed;
+    float mMaxSpeed{};
 
     // @brief direction of the enemy in radians
-    float mDir;
+    float mDir{};
     EntityAI mAI;
 
     // Timer for enemy, every five seconds, the enemy will update its path to the player. 

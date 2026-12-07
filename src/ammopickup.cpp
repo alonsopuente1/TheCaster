@@ -1,6 +1,6 @@
 #include "ammopickup.hpp"
 
-#include "castengine/sdl/sdlrenderer.hpp"
+#include "castengine/renderingcontext.hpp"
 
 #include "player.hpp"
 
@@ -12,6 +12,7 @@ AmmoPickup::AmmoPickup(CastEngine::IWorld &world, CastEngine::ITexture *texture)
 
 void AmmoPickup::Update(float dtMs)
 {
+    (void)dtMs;
 }
 
 void AmmoPickup::Draw(CastEngine::RenderingContext &render)

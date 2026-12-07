@@ -18,8 +18,6 @@ private:
     // rotate speed of key presses
     float mRotateSpeed;
 
-    float mViewAngle = 0.0f;
-
     /// @brief stores the state of the player
     struct 
     {
@@ -29,6 +27,8 @@ private:
         bool right : 1;
         bool lookleft : 1;
         bool lookright : 1;
+        bool lookup : 1;
+        bool lookdown : 1;
         bool shooting : 1;
         bool ascend : 1;
         bool descend : 1;
@@ -43,8 +43,6 @@ public:
     inline void SetRotateSpeed(const float& newSpeed) { mRotateSpeed = newSpeed; }
     inline void SetMaxSpeed(const float& maxSpeed) { mMaxMoveSpeed = maxSpeed; }
 
-    inline vec2d GetDir() const { return vec2d::AngToVec(mViewAngle); }
-        
     void TryShoot();
     inline Gun& GetGun() { return mCurrentGun; }
 

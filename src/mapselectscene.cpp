@@ -81,6 +81,7 @@ void MapSelectScene::HandleEvents(SDL_Event &e)
 
 void MapSelectScene::Update(float dtMs)
 {
+    (void)dtMs;
 }
 
 void MapSelectScene::Draw()

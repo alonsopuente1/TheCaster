@@ -38,7 +38,7 @@ vec3d GameScene::GetPlayerPos() const
 
 vec3d GameScene::GetPlayerDir() const
 {
-    return mCam.GetForward();
+    return mPlayer->GetDir();
 }
 
 // IScene interface overrides
@@ -121,17 +121,9 @@ void GameScene::HandleEvents(SDL_Event& e)
         }
     }
 
-    if(e.type == SDL_KEYUP || e.type == SDL_KEYDOWN)
+    if(e.type == SDL_KEYDOWN || e.type == SDL_KEYUP)
     {
         mPlayer->HandleKeyInput(e);
-        if(e.key.keysym.sym == SDLK_DOWN)
-        {
-            mCam.RotatePitch(-0.1f);
-        }
-        else if (e.key.keysym.sym == SDLK_UP)
-        {
-            mCam.RotatePitch(0.1f);
-        }
     }
 
     if(e.type == SDL_MOUSEBUTTONDOWN)

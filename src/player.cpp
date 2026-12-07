@@ -102,6 +102,12 @@ void Player::HandleKeyInput(const SDL_Event &e)
         case SDLK_RIGHT:
             State.lookright = state;
             break;
+        case SDLK_UP:
+            State.lookup = state;
+            break;
+        case SDLK_DOWN:
+            State.lookdown = state;
+            break;
         case SDLK_SPACE:
             State.shooting = state;
             break;
@@ -117,9 +123,8 @@ void Player::HandleKeyInput(const SDL_Event &e)
 void Player::Update(float dtMs)
 {
     vec3d newAcc{};
-    vec2d viewDir = vec2d::AngToVec(mViewAngle);
-    const vec3d forward(viewDir.x, 0.f, viewDir.y);
-    const vec3d right(viewDir.y, 0.f, -viewDir.x);
+    const vec3d forward(mDir);
+    const vec3d right(mDir.CrossProduct(vec3d{0.f, 1.f, 0.f}).Normalised() * -1.f);
 
     if(State.forward)
         newAcc += forward;
@@ -136,10 +141,15 @@ void Player::Update(float dtMs)
         newAcc.y -= 1.f;
 
     if(State.lookleft)
-        mViewAngle += mRotateSpeed * dtMs;
+        mDir.RotateAroundAxis(vec3d{0.f, 1.f, 0.f}, -mRotateSpeed * dtMs);    
     if(State.lookright)
-        mViewAngle -= mRotateSpeed * dtMs;
-        
+        mDir.RotateAroundAxis(vec3d{0.f, 1.f, 0.f}, mRotateSpeed * dtMs);
+    const vec3d pitchAxis = vec3d{0.f, 1.f, 0.f}.CrossProduct(mDir).Normalised();
+    if(State.lookup)
+        mDir.RotateAroundAxis(pitchAxis, -mRotateSpeed * dtMs);
+    if(State.lookdown)
+        mDir.RotateAroundAxis(pitchAxis, mRotateSpeed * dtMs);
+
     if(State.shooting)
         TryShoot();
 

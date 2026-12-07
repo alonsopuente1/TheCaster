@@ -1,10 +1,7 @@
 #include "enemy.hpp"
 
 #include "castengine/world.hpp"
-#include "castengine/sdl/sdltexture.hpp"
 #include "castengine/vec2d.hpp"
-#include "castengine/sdl/sdlrenderer.hpp"
-#include "castengine/logger.hpp"
 
 void Enemy::Think()
 {

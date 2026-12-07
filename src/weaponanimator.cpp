@@ -2,6 +2,7 @@
 
 bool WeaponAnimator::ResolveMissingAnim(WeaponAnimationType type, MissingAnimPolicy policy)
 {
+    (void)type;
     switch(policy)
     {   
     case MissingAnimPolicy::UseIdle:
