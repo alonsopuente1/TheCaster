@@ -2,8 +2,13 @@
 
 This game was made using the CastEngine. Right now there is no end goal or victory, however this will be made in the future
 
-User made maps can be stored in the res/maps folder, however there is currently no specification as to how the file should be formatted
-This is because the map file format hasn't fully been made, still lots more to add and relatively simple to infer from the existing map files
+User-made maps can be stored in `res/maps`. Map files support the existing directives shown in the sample maps, plus explicit 3D cubes:
+
+```text
+cube x y z sizeX sizeY sizeZ textureIndex
+```
+
+The position is the cube center, sizes must be positive, and texture indices are 1-based. The `mapdim`/`mapstart` grid remains available for pathfinding and creates unit cubes at ground level; explicit cubes can be placed at any height or size.
 
 # Build Instructions
 

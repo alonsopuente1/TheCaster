@@ -1,6 +1,6 @@
 #include "hud.hpp"
 
-#include "castengine/rendering_context.hpp"
+#include "castengine/renderingcontext.hpp"
 #include "castengine/window.hpp"
 #include "castengine/entitymanager.hpp"
 #include "castengine/logger.hpp"
@@ -98,7 +98,7 @@ void HUD::DrawMinimap()
 
         SDL_Point center = {
             minimapRect.x + static_cast<int>(entity->GetPos().x * scaleX),
-            minimapRect.y + static_cast<int>(entity->GetPos().y * scaleY)
+            minimapRect.y + static_cast<int>(entity->GetPos().z * scaleY)
         };
         const float radius = std::max(1.0f, entity->GetRadius() * std::min(scaleX, scaleY));
         const SDL_Color colour = dynamic_cast<Player*>(entity.get())

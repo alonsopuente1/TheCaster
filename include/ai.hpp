@@ -12,7 +12,9 @@ public:
 
     void SetDestination(const Node& destNode, const CastEngine::Map& map)
     {
-        Node startNode = { static_cast<int>(mParentEntity.GetPos().x), static_cast<int>(mParentEntity.GetPos().y), -1, -1, 0.0f, 0.0f, 0.0f };  
+        Node startNode = { static_cast<int>(mParentEntity.GetPos().x),
+                   static_cast<int>(mParentEntity.GetPos().z),
+                   -1, -1, 0.0f, 0.0f, 0.0f };
         
         mPath = aStar(startNode, destNode, map);
         
@@ -24,14 +26,14 @@ public:
 
     /// @brief used to get the current target position of the entity, which is the next node in the path
     /// @return The position of the current target
-    vec2d GetCurrentTarget()
+    vec3d GetCurrentTarget()
     {
         if(mPath.size() == 0)
             return mParentEntity.GetPos();
 
-        vec2d currentTarget = GetNodePos(mPath[mPathIndex]);
+        vec3d currentTarget = GetNodePos(mPath[mPathIndex]);
 
-        vec2d toTarget = currentTarget - mParentEntity.GetPos();
+        vec3d toTarget = currentTarget - mParentEntity.GetPos();
 
         if(toTarget.GetMagnitude() < 0.3f)
             mPathIndex++;
@@ -51,9 +53,10 @@ private:
 
     CastEngine::Entity& mParentEntity;
 
-    vec2d GetNodePos(const Node& node)
+    vec3d GetNodePos(const Node& node)
     {
-        return vec2d(static_cast<float>(node.x) + 0.5f, static_cast<float>(node.y) + 0.5f);
+        return vec3d(static_cast<float>(node.x) + 0.5f, 0.5f,
+                     static_cast<float>(node.y) + 0.5f);
     }
 
 };

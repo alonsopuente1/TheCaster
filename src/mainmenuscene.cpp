@@ -2,7 +2,7 @@
 
 #include "castengine/window.hpp"
 #include "castengine/game.hpp"
-#include "castengine/texture.hpp"
+#include "castengine/sdl/sdltexture.hpp"
 #include "castengine/util.hpp"
 #include "castengine/fonts.hpp"
 #include "castengine/animatedtexture.hpp"

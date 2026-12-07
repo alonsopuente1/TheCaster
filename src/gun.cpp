@@ -2,7 +2,7 @@
 
 #include "castengine/logger.hpp"
 #include "castengine/window.hpp"
-#include "castengine/rendering_context.hpp"
+#include "castengine/renderingcontext.hpp"
 #include "castengine/render_texture.hpp"
 
 bool Gun::Load(GunDef &def)

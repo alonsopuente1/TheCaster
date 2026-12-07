@@ -26,24 +26,19 @@ CastEngine::Map &GameScene::GetMap()
     return mMap;
 }
 
-bool GameScene::IsWall(vec2d &pos) 
+bool GameScene::IsWall(const vec3d& minimum, const vec3d& maximum) const
 {
-    return IsWall(static_cast<int>(pos.x), static_cast<int>(pos.y));
+    return mMap.IntersectsWalls(minimum, maximum);
 }
 
-bool GameScene::IsWall(int x, int y) 
-{
-    return mMap[y * mMap.GetWidth() + x] > 0;
-}
-
-vec2d GameScene::GetPlayerPos() const
+vec3d GameScene::GetPlayerPos() const
 {
     return mPlayer->GetPos();
 }
 
-vec2d GameScene::GetPlayerDir() const
+vec3d GameScene::GetPlayerDir() const
 {
-    return mPlayer->GetDir();
+    return mCam.GetForward();
 }
 
 // IScene interface overrides
@@ -99,13 +94,15 @@ void GameScene::OnEnter()
 
     AmmoPickup* ent = dynamic_cast<AmmoPickup*>(mEntManager.PushEntity(std::make_unique<AmmoPickup>(*this, ammoBoxTex)));
     ent->SetTexture(ammoBoxTex);
-    ent->SetPos(vec2d(10.f, 4.f));
+    ent->SetPos(vec3d(10.f, 0.25f, 4.f));
     ent->SetAmmo(4);
 
     mPlayer->SetPos(args.startPos);
     mPlayer->SetRotateSpeed(args.rotateSpeed);
     mPlayer->SetMaxSpeed(args.maxSpeed);
 
+    mCam.SetPos(mPlayer->GetPos());
+    mCam.SetDir(mPlayer->GetDir());
     mRenderer.SetCamera(mCam);
 
     CastEngine::LoadFont("res/fonts/runescape.ttf");
@@ -125,7 +122,17 @@ void GameScene::HandleEvents(SDL_Event& e)
     }
 
     if(e.type == SDL_KEYUP || e.type == SDL_KEYDOWN)
+    {
         mPlayer->HandleKeyInput(e);
+        if(e.key.keysym.sym == SDLK_DOWN)
+        {
+            mCam.RotatePitch(-0.1f);
+        }
+        else if (e.key.keysym.sym == SDLK_UP)
+        {
+            mCam.RotatePitch(0.1f);
+        }
+    }
 
     if(e.type == SDL_MOUSEBUTTONDOWN)
     {

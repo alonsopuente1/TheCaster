@@ -1,9 +1,9 @@
 #include "enemy.hpp"
 
 #include "castengine/world.hpp"
-#include "castengine/texture.hpp"
+#include "castengine/sdl/sdltexture.hpp"
 #include "castengine/vec2d.hpp"
-#include "castengine/renderer.hpp"
+#include "castengine/sdl/sdlrenderer.hpp"
 #include "castengine/logger.hpp"
 
 void Enemy::Think()
@@ -12,8 +12,9 @@ void Enemy::Think()
     {
         mTimer = 0;
 
-        vec2d playerPos = mWorld.GetPlayerPos();
-        Node destNode = { static_cast<int>(playerPos.x), static_cast<int>(playerPos.y), -1, -1, 0.0f, 0.0f, 0.0f };
+        const vec3d playerPos = mWorld.GetPlayerPos();
+        Node destNode = { static_cast<int>(playerPos.x), static_cast<int>(playerPos.z),
+                  -1, -1, 0.0f, 0.0f, 0.0f };
 
         mAI.SetDestination(destNode, mWorld.GetMap());
     }
@@ -25,9 +26,10 @@ void Enemy::Update(float dtMs)
 
     Think();
 
-    vec2d targetPos = mAI.GetCurrentTarget();
-    vec2d toTarget = targetPos - mPos;
-    vec2d desiredVel = toTarget.Normalised() * mMaxSpeed;
+    vec3d targetPos = mAI.GetCurrentTarget();
+    vec3d toTarget = targetPos - mPos;
+    toTarget.y = 0.f;
+    vec3d desiredVel = toTarget.Normalised() * mMaxSpeed;
 
     mVel = desiredVel;
     mVel += mAcc * dtMs;

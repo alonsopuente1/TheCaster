@@ -7,7 +7,7 @@
 #include "castengine/camera.hpp"
 #include "castengine/game.hpp"
 #include "castengine/scene.hpp"
-#include "castengine/renderer.hpp"
+#include "castengine/sdl/sdlrenderer.hpp"
 #include "castengine/window.hpp"
 
 #include "hud.hpp"
@@ -40,11 +40,10 @@ public:
     CastEngine::Map& GetMap() override;
     inline CastEngine::EntityManager& GetEntityManager() override { return mEntManager; }
 
-    bool IsWall(vec2d& pos) override;
-    bool IsWall(int x, int y) override;
+    bool IsWall(const vec3d& minimum, const vec3d& maximum) const override;
 
-    vec2d GetPlayerPos() const override;
-    vec2d GetPlayerDir() const override;
+    vec3d GetPlayerPos() const override;
+    vec3d GetPlayerDir() const override;
 
     void OnEnter() override;
     void HandleEvents(SDL_Event& e) override;

@@ -1,12 +1,13 @@
 #include "ammopickup.hpp"
 
-#include "castengine/renderer.hpp"
+#include "castengine/sdl/sdlrenderer.hpp"
 
 #include "player.hpp"
 
 AmmoPickup::AmmoPickup(CastEngine::IWorld &world, CastEngine::ITexture *texture) : CastEngine::SpriteEntity(world)
 {
     SetTexture(texture);
+    SetScale(0.5f);
 }
 
 void AmmoPickup::Update(float dtMs)
@@ -15,7 +16,7 @@ void AmmoPickup::Update(float dtMs)
 
 void AmmoPickup::Draw(CastEngine::RenderingContext &render)
 {
-    render.RenderSprite(GetTexture(), mPos, 0.75f, GetTexture()->GetHeight() + 15.f);
+    render.RenderSprite(GetTexture(), mPos, GetScale());
 }
 
 void AmmoPickup::OnCollision(Entity &other)

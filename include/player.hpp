@@ -30,6 +30,8 @@ private:
         bool lookleft : 1;
         bool lookright : 1;
         bool shooting : 1;
+        bool ascend : 1;
+        bool descend : 1;
     } State{};
 
     Gun mCurrentGun;

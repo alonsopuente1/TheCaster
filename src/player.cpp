@@ -7,6 +7,8 @@
 
 #include "enemy.hpp"
 
+#include <limits>
+
 Player::Player(CastEngine::IWorld &world, CastEngine::RenderingContext &render, CastEngine::Window &window)
     : Entity(world), mCurrentGun(render, window)
 {
@@ -51,13 +53,12 @@ void Player::TryShoot()
     if(!mCurrentGun.TryShoot())
         return;
 
-    vec2d origin = mPos;
-    vec2d dir = GetDir();
-
-    CastEngine::Map::RayCastDesc desc;
-    mWorld.GetMap().WallRayCast(origin, dir, desc);
-
-    auto [hitEnt, entDist] = mWorld.GetEntityManager().RayCast(origin, dir, desc.perpWallDist);
+    const vec3d origin = mPos;
+    const vec3d direction = mWorld.GetPlayerDir().Normalised();
+    CastEngine::Map::RayHit wallHit;
+    const float maxDistance = mWorld.GetMap().RayCast(origin, direction, wallHit)
+        ? wallHit.distance : std::numeric_limits<float>::max();
+    auto [hitEnt, entDist] = mWorld.GetEntityManager().RayCast(origin, direction, maxDistance);
 
     if(CastEngine::IsBaseEntity<Enemy>(hitEnt))
         hitEnt->Destroy();
@@ -104,23 +105,35 @@ void Player::HandleKeyInput(const SDL_Event &e)
         case SDLK_SPACE:
             State.shooting = state;
             break;
+        case SDLK_e:
+            State.ascend = state;
+            break;
+        case SDLK_q:
+            State.descend = state;
+            break;
     }
 }
 
 void Player::Update(float dtMs)
 {
-    vec2d newAcc(0.0f);
+    vec3d newAcc{};
     vec2d viewDir = vec2d::AngToVec(mViewAngle);
+    const vec3d forward(viewDir.x, 0.f, viewDir.y);
+    const vec3d right(viewDir.y, 0.f, -viewDir.x);
 
     if(State.forward)
-        newAcc += viewDir;
+        newAcc += forward;
     if(State.backward)
-        newAcc -= viewDir;
+        newAcc -= forward;
 
     if(State.left)
-        newAcc -= viewDir.GetPerpendicular();
+        newAcc -= right;
     if(State.right)
-        newAcc += viewDir.GetPerpendicular();
+        newAcc += right;
+    if(State.ascend)
+        newAcc.y += 1.f;
+    if(State.descend)
+        newAcc.y -= 1.f;
 
     if(State.lookleft)
         mViewAngle += mRotateSpeed * dtMs;
@@ -143,9 +156,9 @@ void Player::Update(float dtMs)
     if(mVel.GetMagnitude() > mMaxMoveSpeed)
         mVel.SetMagnitude(mMaxMoveSpeed);
     else if(mVel.GetMagnitude() < 0.000001f)
-        mVel = vec2d(0.0f);
+        mVel = vec3d{};
 
-    vec2d newPos = mPos + (mVel * dtMs);
+    vec3d newPos = mPos + (mVel * dtMs);
 
     AttemptMove(newPos);
 
