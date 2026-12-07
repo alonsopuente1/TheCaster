@@ -149,9 +149,8 @@ void GameScene::Draw()
 {
     SDL_Color bgColour = {0, 0, 0, 0};
     mRenderer.ClearScreen(bgColour);
-    mRenderer.ResetDepthBuffer();
 
-    mRenderer.RenderTexturedCeilingFloor();
+    // mRenderer.RenderTexturedCeilingFloor();
     mRenderer.RenderCameraView(mMap);
 
     mEntManager.DrawEntities(mRenderer);
