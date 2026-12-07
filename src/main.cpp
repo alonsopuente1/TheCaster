@@ -9,6 +9,8 @@ int main(int argc, char** argv)
 
     CastEngine::Game game;
     
+    game.SetTitle("The Caster");
+
     game.ChangeScene<MainMenuScene>();
 
     game.Run();
