@@ -1,7 +1,11 @@
 CPP			= g++
 CPPFLAGS	= -I./include -I./external/CastEngine/include -Wextra -Wall -Wpedantic -g -O2
 
-LINKFLAGS 	= -L./external/CastEngine -l:libCastEngine.a
+JOLT_DIR	= ./external/CastEngine/external/JoltPhysics
+JOLT_DEFINES= -DJPH_OBJECT_LAYER_BITS=16 -DJPH_USE_AVX -DJPH_USE_AVX2 -DJPH_USE_CPU_COMPUTE -DJPH_USE_F16C -DJPH_USE_FMADD -DJPH_USE_LZCNT -DJPH_USE_SSE4_1 -DJPH_USE_SSE4_2 -DJPH_USE_TZCNT -mavx2 -mbmi -mpopcnt -mlzcnt -mf16c -mfma -mfpmath=sse
+CPPFLAGS	+= -std=c++17 -I$(JOLT_DIR) $(JOLT_DEFINES)
+
+LINKFLAGS 	= -L./external/CastEngine -l:libCastEngine.a -L$(JOLT_DIR)/Build/mingw -lJolt -pthread
 ifeq ($(OS), Windows_NT) # windows link flags
 	LINKFLAGS += -L./lib/windows -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image -lopengl32 -lWinmm -lGdi32 -lRpcrt4 -lWs2_32 -lDbghelp
 else	# linux link flags
