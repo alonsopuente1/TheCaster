@@ -26,9 +26,9 @@ CastEngine::Map &GameScene::GetMap()
     return mMap;
 }
 
-bool GameScene::IsWall(const vec3d& minimum, const vec3d& maximum) const
+CastEngine::PhysicsWorld& GameScene::GetPhysicsWorld()
 {
-    return mMap.IntersectsWalls(minimum, maximum);
+    return mPhysicsWorld;
 }
 
 vec3d GameScene::GetPlayerPos() const
@@ -53,6 +53,8 @@ void GameScene::OnEnter()
         mParentGame.ChangeScene<MainMenuScene>();
         return;
     }
+
+    mPhysicsWorld.BuildStaticWorld(mMap);
 
     static std::string texturePaths[] = {
         "res/textures/env/bluestone.png",
@@ -86,6 +88,7 @@ void GameScene::OnEnter()
         newEnemy->SetRadius(0.3f);
         newEnemy->SetPos(pos);
         newEnemy->SetMaxSpeed(0.002f);
+        newEnemy->EnableController();
     }
 
     mPlayer = dynamic_cast<Player*>(mEntManager.PushEntity(std::make_unique<Player>(*this, mRenderer, mWindow)));
@@ -134,6 +137,7 @@ void GameScene::HandleEvents(SDL_Event& e)
 
 void GameScene::Update(float dtMs)
 {
+    mPhysicsWorld.Step(dtMs);
     mEntManager.UpdateEntities(dtMs);
     mEntManager.RemoveIf([](std::unique_ptr<CastEngine::Entity>& ent){
         return !ent->IsAlive();
@@ -142,7 +146,7 @@ void GameScene::Update(float dtMs)
     mHud.Update(mEntManager, mMap);
 
     mCam.SetDir(mPlayer->GetDir());
-    mCam.SetPos(mPlayer->GetPos());
+    mCam.SetPos(mPlayer->GetPos() + vec3d{0.f, 0.3f, 0.f});
 }
 
 void GameScene::Draw()

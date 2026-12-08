@@ -2,6 +2,7 @@
 
 #include "castengine/world.hpp"
 #include "castengine/vec2d.hpp"
+#include "player.hpp"
 
 void Enemy::Think()
 {
@@ -26,16 +27,12 @@ void Enemy::Update(float dtMs)
     vec3d targetPos = mAI.GetCurrentTarget();
     vec3d toTarget = targetPos - mPos;
     toTarget.y = 0.f;
-    vec3d desiredVel = toTarget.Normalised() * mMaxSpeed;
+    vec3d vel = toTarget.GetMagnitude() > 0.01f ? toTarget.Normalised() * mMaxSpeed : vec3d{};
+    
+    vel.y = mController->IsOnGround() ? 0.f : mController->GetVelocity().y;
+    vel.y -= Player::gravityMs * dtMs;
 
-    mVel = desiredVel;
-    mVel += mAcc * dtMs;
-    if(mVel.GetMagnitude() > mMaxSpeed)
-        mVel.SetMagnitude(mMaxSpeed);
-
-    AttemptMove(mPos + (mVel * dtMs));
-
-    mDir += 0.01f * dtMs;
-    while(mDir > M_PI * 2.f)
-        mDir -= M_PI * 2.f;
+    mController->SetVelocity(vel);
+    mController->Update(dtMs);
+    SyncFromController();
 }

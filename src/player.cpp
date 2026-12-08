@@ -4,6 +4,7 @@
 #include "castengine/map.hpp"
 #include "castengine/world.hpp"
 #include "castengine/entitymanager.hpp"
+#include "castengine/physicsworld.hpp"
 
 #include "enemy.hpp"
 
@@ -44,8 +45,7 @@ Player::Player(CastEngine::IWorld &world, CastEngine::RenderingContext &render, 
         LogMsg(ERROR, "failed to load shotgun");
     }
 
-
-
+    EnableController();
 }
 
 void Player::TryShoot()
@@ -55,10 +55,11 @@ void Player::TryShoot()
 
     const vec3d origin = mPos;
     const vec3d direction = mWorld.GetPlayerDir().Normalised();
-    CastEngine::Map::RayHit wallHit;
-    const float maxDistance = mWorld.GetMap().RayCast(origin, direction, wallHit)
-        ? wallHit.distance : std::numeric_limits<float>::max();
-    auto [hitEnt, entDist] = mWorld.GetEntityManager().RayCast(origin, direction, maxDistance);
+    
+    CastEngine::PhysicsRayHit wallHit{};
+    if(!mWorld.GetPhysicsWorld().RayCast(origin, direction, 1000.f, wallHit))
+        return;
+    auto [hitEnt, entDist] = mWorld.GetEntityManager().RayCast(origin, direction, wallHit.distance);
 
     if(CastEngine::IsBaseEntity<Enemy>(hitEnt))
         hitEnt->Destroy();
@@ -117,28 +118,53 @@ void Player::HandleKeyInput(const SDL_Event &e)
         case SDLK_q:
             State.descend = state;
             break;
+        case SDLK_j:
+            if(state)
+                mJumpBuffered = jumpBufferMs;
+            break;
     }
 }
 
 void Player::Update(float dtMs)
 {
-    vec3d newAcc{};
-    const vec3d forward(mDir);
-    const vec3d right(mDir.CrossProduct(vec3d{0.f, 1.f, 0.f}).Normalised() * -1.f);
+    vec3d wish{};
+    vec3d forward(mDir.x, 0.f, mDir.z);
+    forward.Normalise();
+    const vec3d right(forward.CrossProduct(vec3d{0.f, 1.f, 0.f}).Normalised() * -1.f);
 
     if(State.forward)
-        newAcc += forward;
+        wish += forward;
     if(State.backward)
-        newAcc -= forward;
-
+        wish -= forward;
     if(State.left)
-        newAcc -= right;
+        wish -= right;
     if(State.right)
-        newAcc += right;
-    if(State.ascend)
-        newAcc.y += 1.f;
-    if(State.descend)
-        newAcc.y -= 1.f;
+        wish += right;
+
+    if(State.jump)
+        mJumpBuffered = jumpBufferMs;
+
+    if(wish.GetMagnitudeSquared())
+        wish.SetMagnitude(mMaxMoveSpeed);
+
+    vec3d vel = mController->GetVelocity();
+    const bool grounded = mController->IsOnGround();
+
+    const float control = grounded ? 0.25f : 0.05f;
+    vel.x += (wish.x - vel.x) * control;
+    vel.z += (wish.z - vel.z) * control;
+
+    if(grounded)
+    {
+        vel.y = 0.f;
+        if(mJumpBuffered > 0.f)
+        {
+            vel.y = jumpSpeedMs;
+            mJumpBuffered = 0.f;
+        }
+    }
+    vel.y -= gravityMs * dtMs;
+    mJumpBuffered = std::max(0.f, mJumpBuffered - dtMs);
 
     if(State.lookleft)
         mDir.RotateAroundAxis(vec3d{0.f, 1.f, 0.f}, -mRotateSpeed * dtMs);    
@@ -153,24 +179,9 @@ void Player::Update(float dtMs)
     if(State.shooting)
         TryShoot();
 
-    // if player not moving apply friction
-    if(!newAcc.GetMagnitude())
-        newAcc = mVel * -0.005f;
-    else
-        newAcc.SetMagnitude(0.00005f);
-
-    // update velocity
-    mVel += newAcc * dtMs;
-
-    // clamp velocity magnitude
-    if(mVel.GetMagnitude() > mMaxMoveSpeed)
-        mVel.SetMagnitude(mMaxMoveSpeed);
-    else if(mVel.GetMagnitude() < 0.000001f)
-        mVel = vec3d{};
-
-    vec3d newPos = mPos + (mVel * dtMs);
-
-    AttemptMove(newPos);
+    mController->SetVelocity(vel);
+    mController->Update(dtMs);
+    SyncFromController();
 
     mCurrentGun.Update(dtMs);
 }
