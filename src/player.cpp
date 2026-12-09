@@ -38,7 +38,7 @@ Player::Player(CastEngine::IWorld &world, CastEngine::RenderingContext &render, 
     ak.reserves = 60;
     ak.name = "AKS-74U";
     ak.damage = 20;
-    ak.texScale = 0.8f;
+    ak.texScale = 2.0f; // frames are rendered as a full-screen-width viewmodel (640x320)
 
     if(!mCurrentGun.Load(ak))
     {  
